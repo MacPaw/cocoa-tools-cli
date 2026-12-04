@@ -42,7 +42,7 @@ runs:
       run: "\"${GITHUB_ACTION_PATH}/scripts/install-swiftly.bash\""
 
     - name: Cache Swift toolchains
-      uses: actions/cache@v6
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       if: ${{ inputs.cache-swift-toolchains == 'true' && inputs.build-system == 'swift' }}
       with:
         # config.json is required: swiftly does not rediscover toolchains from the filesystem alone.
