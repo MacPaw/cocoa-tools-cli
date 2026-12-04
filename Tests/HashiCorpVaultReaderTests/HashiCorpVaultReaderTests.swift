@@ -134,9 +134,9 @@ struct HashiCorpVaultReaderTests {
 
   // MARK: - Finish Tests
 
-  @Test("initialize after finish replaces an owned session")
-  func test_initialize_afterFinishWithOwnedSession_replacesSession() async throws {
-    // GIVEN: A reader that owns its session, already finished once
+  @Test("initialize after finish replaces the session")
+  func test_initialize_afterFinish_replacesSession() async throws {
+    // GIVEN: A reader that was already finished once
     var configuration = try createMockConfiguration()
     configuration.authenticationMethod = .token
     var sut = HashiCorpVaultReader()
@@ -150,36 +150,35 @@ struct HashiCorpVaultReaderTests {
     #expect(sut.urlSession !== sessionBeforeFinish)
   }
 
-  @Test("initialize keeps an injected session")
-  func test_initialize_withInjectedSession_keepsSession() async throws {
-    // GIVEN: A reader created with a caller-owned session
+  @Test("init creates the session from the given configuration")
+  func test_init_withURLSessionConfiguration_createsSessionFromIt() {
+    // GIVEN: A custom URL session configuration
+    let urlSessionConfiguration = URLSessionConfiguration.ephemeral
+    urlSessionConfiguration.httpMaximumConnectionsPerHost = 3
+
+    // WHEN: Creating a reader with it
+    let sut = HashiCorpVaultReader(urlSessionConfiguration: urlSessionConfiguration)
+    defer { sut.finish() }
+
+    // THEN: The reader's session uses that configuration
+    #expect(sut.urlSession.configuration.httpMaximumConnectionsPerHost == 3)
+  }
+
+  @Test("initialize keeps the given session configuration")
+  func test_initialize_afterInit_keepsSessionConfiguration() async throws {
+    // GIVEN: A reader created with a custom URL session configuration
     var configuration = try createMockConfiguration()
     configuration.authenticationMethod = .token
-    let session = URLSession(configuration: .ephemeral)
-    defer { session.invalidateAndCancel() }
-    var sut = HashiCorpVaultReader(urlSession: session)
+    let urlSessionConfiguration = URLSessionConfiguration.ephemeral
+    urlSessionConfiguration.httpMaximumConnectionsPerHost = 3
+    var sut = HashiCorpVaultReader(urlSessionConfiguration: urlSessionConfiguration)
+    defer { sut.finish() }
 
     // WHEN: Initializing it
     try await sut.initialize(configuration: configuration)
 
-    // THEN: The injected session is still the one in use
-    #expect(sut.urlSession === session)
-  }
-
-  @Test("finish leaves an injected session usable")
-  func test_finish_withInjectedSession_doesNotInvalidateSession() async throws {
-    // GIVEN: A reader created with a caller-owned session
-    let session = URLSession(configuration: .ephemeral)
-    defer { session.invalidateAndCancel() }
-    let sut = HashiCorpVaultReader(urlSession: session)
-
-    // WHEN: Finishing the reader
-    sut.finish()
-
-    // THEN: The session still accepts tasks (creating one on an invalidated session traps)
-    let task = session.dataTask(with: URL(string: "https://vault.example.com")!)
-    task.cancel()
-    #expect(task.state != .completed)
+    // THEN: The fresh session still uses that configuration
+    #expect(sut.urlSession.configuration.httpMaximumConnectionsPerHost == 3)
   }
 
   // MARK: - UniqueItem Tests
