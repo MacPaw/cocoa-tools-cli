@@ -134,8 +134,8 @@ struct HashiCorpVaultReaderTests {
 
   // MARK: - Finish Tests
 
-  @Test("initialize after finish replaces the session")
-  func test_initialize_afterFinish_replacesSession() async throws {
+  @Test("initialize after finish keeps the same session")
+  func test_initialize_afterFinish_keepsSession() async throws {
     // GIVEN: A reader that was already finished once
     var configuration = try createMockConfiguration()
     configuration.authenticationMethod = .token
@@ -146,8 +146,8 @@ struct HashiCorpVaultReaderTests {
     // WHEN: Initializing it again
     try await sut.initialize(configuration: configuration)
 
-    // THEN: It uses a fresh session instead of the invalidated one
-    #expect(sut.urlSession !== sessionBeforeFinish)
+    // THEN: It still uses the same, never invalidated session
+    #expect(sut.urlSession === sessionBeforeFinish)
   }
 
   @Test("init creates the session from the given configuration")
@@ -177,7 +177,7 @@ struct HashiCorpVaultReaderTests {
     // WHEN: Initializing it
     try await sut.initialize(configuration: configuration)
 
-    // THEN: The fresh session still uses that configuration
+    // THEN: The session still uses that configuration
     #expect(sut.urlSession.configuration.httpMaximumConnectionsPerHost == 3)
   }
 
