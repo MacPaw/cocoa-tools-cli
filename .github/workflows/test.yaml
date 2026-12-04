@@ -61,6 +61,7 @@ jobs:
             platform: darwin
 
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
     container: ${{ matrix.container }}
 
     steps:
@@ -110,6 +111,7 @@ jobs:
       # before saving a fresh one (cache keys are immutable).
       actions: write
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     container: ${{ needs.load-env.outputs.container-image-name }}:${{ needs.load-env.outputs.container-image-tag }}
 
     steps:
@@ -149,6 +151,7 @@ jobs:
       - test
       - lint
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     # Runs on every non-cancelled path so this required check always reports a real conclusion.
     # A skipped check counts as passing in branch protection, so the action below fails the job
     # instead of an `if:` guard skipping it.

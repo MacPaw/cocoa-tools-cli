@@ -78,6 +78,7 @@ on:
 jobs:
   load-env:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
       swift-version: ${{ steps.common-env.outputs.swift-version }}
       swift-package-name: ${{ steps.common-env.outputs.swift-package-name }}
