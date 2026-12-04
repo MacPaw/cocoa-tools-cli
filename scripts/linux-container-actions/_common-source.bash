@@ -108,7 +108,7 @@ prepare_package_copy() {
   for SOURCE in Plugins Sources Tests Package*.swift Package.resolved .swift-version .config/semantic-version/version; do
     echo "  Copying ${SOURCE}..."
     if [ -d "${SOURCE}" ]; then
-      cp -r "${SOURCE}" /package-copy
+      cp -R "${SOURCE}" /package-copy
     elif [ -f "${SOURCE}" ]; then
       DIR="/package-copy/$(dirname "${SOURCE}")"
       if [ ! -d "${DIR}" ]; then
