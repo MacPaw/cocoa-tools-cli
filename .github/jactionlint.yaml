@@ -1,0 +1,2 @@
+# jactionlint's default profile has more rules than actionlint; `correctness` keeps the actionlint checks.
+profile: correctness

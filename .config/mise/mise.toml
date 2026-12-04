@@ -40,6 +40,11 @@ hk = "latest"
 # Used to scan for secrets in the repository.
 gitleaks = "latest"
 
+# https://github.com/jdx/jactionlint/releases
+# Maintained fork of actionlint (the hk `actionlint` builtin's replacement). Needs v2.
+# Lints GitHub Actions workflows and composite actions via the hk `jactionlint` step.
+jactionlint = "latest"
+
 # https://github.com/google/yamlfmt/releases
 # Formats YAML files.
 yamlfmt = "latest"
