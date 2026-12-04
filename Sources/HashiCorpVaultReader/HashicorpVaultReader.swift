@@ -54,7 +54,7 @@ public struct HashiCorpVaultReader {
   ///     session, invalidating it in ``finish()``. A passed session is never invalidated by the reader.
   public init(vaultToken: String? = .none, urlSession: URLSession? = .none) {
     self.vaultToken = vaultToken
-    self.urlSession = urlSession ?? .vault
+    self.urlSession = urlSession ?? URLSession(configuration: .vault)
     self.ownsURLSession = urlSession == nil
   }
 }
@@ -69,8 +69,12 @@ extension HashiCorpVaultReader: HashiCorpVaultReaderProtocol {
   /// - Throws: An error if initialization failed.
   mutating public func initialize(configuration: Configuration?) async throws {
     guard let configuration else { throw Error.noConfigsForItem }
-    // A previous `finish()` may have invalidated the owned session, so start every run with a fresh one.
-    if ownsURLSession { urlSession = .vault }
+    // Start every run with a fresh owned session: the previous one was invalidated by `finish()`, or was never used.
+    // Invalidating it again is harmless, and it keeps a session from being released without invalidation.
+    if ownsURLSession {
+      urlSession.finishTasksAndInvalidate()
+      urlSession = URLSession(configuration: .vault)
+    }
     self.vaultToken = try await authenticate(configuration: configuration)
   }
 
