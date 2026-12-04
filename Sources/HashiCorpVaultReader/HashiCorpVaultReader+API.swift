@@ -5,6 +5,11 @@ import SharedLogger
   import FoundationNetworking
 #endif
 
+/// Writes a temporary diagnostic marker straight to stderr, so it is visible even when the process aborts.
+func debugMarker(_ message: String) {
+  FileHandle.standardError.write(Data("[mpct-debug] \(message)\n".utf8))
+}
+
 extension HashiCorpVaultReader {
   /// HTTP-related errors that can occur during vault operations.
   enum HTTPError: Swift.Error {
@@ -17,7 +22,9 @@ extension HashiCorpVaultReader {
   func fetch<API: HashiCorpVaultEngineAPIProtocol>(urlRequest: URLRequest, api: API, item: API.Item) async throws
     -> [String: String]
   {
+    debugMarker("fetch: request start")
     let (data, response) = try await urlSession.data(for: urlRequest)
+    debugMarker("fetch: request done")
     guard let response = response as? HTTPURLResponse else { throw HTTPError.responseNotHTTP(response) }
     guard (200..<300).contains(response.statusCode) else {
       if let string = String.init(data: data, encoding: .utf8) { log.error("\(string)") }
@@ -47,7 +54,9 @@ extension HashiCorpVaultReader {
       }
       var auth: Auth
     }
+    debugMarker("auth: request start")
     let (data, response) = try await urlSession.data(for: urlRequest)
+    debugMarker("auth: request done")
     guard let response = response as? HTTPURLResponse else { throw HTTPError.responseNotHTTP(response) }
     guard (200..<300).contains(response.statusCode) else { throw HTTPError.wrongStatusCode(response.statusCode) }
     let decoder = JSONDecoder()

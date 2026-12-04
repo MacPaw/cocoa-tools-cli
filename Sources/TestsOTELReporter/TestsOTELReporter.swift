@@ -27,7 +27,7 @@ public struct TestsOTELReporter {
   ///   - configuration: Configuration for this push.
   ///   - ci: The CI the run executed on. Defaults to the detected current CI.
   ///   - urlSessionConfiguration: Configuration of the URL session an export creates for its requests. The session
-  ///     lives for one export and is invalidated when it ends.
+  ///     lives for the rest of the process.
   public init(
     configuration: Configuration,
     ci: any CIInterface = CI.current,
@@ -129,9 +129,11 @@ public struct TestsOTELReporter {
       return payload
     }
 
-    // One session serves the metrics and every logs batch; invalidate it however the export ends.
+    // One session serves the metrics and every logs batch. It is intentionally leaked: on Linux,
+    // swift-corelibs-foundation aborts ("`_MultiHandle` deallocated with non-zero retain count") when a session
+    // that opened a connection is deallocated, and invalidating it does not prevent that.
     let urlSession = URLSession(configuration: urlSessionConfiguration)
-    defer { urlSession.finishTasksAndInvalidate() }
+    _ = Unmanaged.passRetained(urlSession)
 
     try await send(
       payload,
