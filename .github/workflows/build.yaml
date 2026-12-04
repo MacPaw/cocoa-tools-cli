@@ -252,7 +252,10 @@ jobs:
     name: Build check
     needs:
       - build
-    runs-on: github-hosted-static-ip
+    # Only the workflow_run path (main) writes a commit status, with a token that needs the org
+    # IP allow list. The runner group allows this workflow on refs/heads/main only, so pull
+    # request and merge queue runs would wait for a runner forever.
+    runs-on: ${{ github.event_name == 'workflow_run' && 'github-hosted-static-ip' || 'ubuntu-latest' }}
     timeout-minutes: 5
     permissions:
       contents: read
