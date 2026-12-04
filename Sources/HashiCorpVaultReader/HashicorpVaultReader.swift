@@ -59,6 +59,7 @@ public struct HashiCorpVaultReader {
     let urlSession = URLSession(configuration: urlSessionConfiguration)
     _ = Unmanaged.passRetained(urlSession)
     self.urlSession = urlSession
+    debugMarker("reader init: session \(Unmanaged.passUnretained(urlSession).toOpaque())")
   }
 }
 
@@ -76,7 +77,7 @@ extension HashiCorpVaultReader: HashiCorpVaultReaderProtocol {
   }
 
   /// Does nothing: the URL session is never invalidated or released, see ``init(vaultToken:urlSessionConfiguration:)``.
-  public func finish() {}
+  public func finish() { debugMarker("reader finish") }
 
   /// Fetches a single source item.
   /// - Parameters:
