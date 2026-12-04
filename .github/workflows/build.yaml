@@ -115,19 +115,35 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ needs.load-env.outputs.package-version }}
 
+  # Deletes the release build caches of main so each build saves a fresh one (cache keys are
+  # immutable). The matrix runners are not on the org IP allow list, so their token cannot call
+  # the Actions cache API; this job runs where it can. It only runs for main, which is also the
+  # only ref the runner group allows for this workflow.
+  purge-build-cache:
+    name: Purge build cache
+    if: ${{ github.event_name == 'workflow_run' }}
+    runs-on: github-hosted-static-ip
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      # `$/` runs the action from this repository at the commit this workflow was loaded
+      # from, so the job needs no checkout of its own.
+      - name: Delete main release build caches
+        uses: $/.github/actions/purge-build-cache/
+
   build:
     name: Build ${{ matrix.name }}
     needs:
       - load-env
       - assess-release
+      - purge-build-cache
     # assess-release only runs for the main path, and a skipped job would otherwise skip the
     # whole chain that depends on it.
-    if: ${{ !cancelled() && needs.load-env.result == 'success' && (needs.assess-release.result == 'success' || needs.assess-release.result == 'skipped') }}
+    if: ${{ !cancelled() && needs.load-env.result == 'success' && (needs.assess-release.result == 'success' || needs.assess-release.result == 'skipped') && (needs.purge-build-cache.result == 'success' || needs.purge-build-cache.result == 'skipped') }}
     permissions:
       contents: read
-      # Required so the swift-cache action can delete the existing main build cache
-      # before saving a fresh one (cache keys are immutable).
-      actions: write
     env:
       package_name: ${{ needs.load-env.outputs.swift-package-name }}
       should_release: ${{ needs.assess-release.outputs.should-proceed == 'true' }}
@@ -221,6 +237,8 @@ jobs:
           libc-implementation: ${{ matrix.libc-implementation }}
           binary-architecture: ${{ matrix.arch }}
           binary-platform: ${{ matrix.platform }}
+          # The purge-build-cache job has already deleted the main caches.
+          delete-main-build-cache: false
 
       - name: Build release binary
         id: build

@@ -34,6 +34,10 @@ inputs:
     description: "On refs/heads/main, delete any existing build cache and skip restoring it so a fresh one is always saved. Set to false to use normal restore/save-on-miss behavior on main too."
     required: false
     default: "true"
+  delete-main-build-cache:
+    description: "With refresh-main-build-cache on refs/heads/main, delete the existing build cache from this job. Set to false when something else deletes it first, such as a job on a runner the org IP allow list accepts."
+    required: false
+    default: "true"
   cache-swift-sdks:
     description: "Cache installed Swift SDKs, e.g. the static Linux SDK"
     required: false
@@ -81,6 +85,7 @@ runs:
         binary-platform: ${{ inputs.binary-platform }}
         use-build-cache: ${{ inputs.use-build-cache }}
         refresh-main-build-cache: ${{ inputs.refresh-main-build-cache }}
+        delete-main-build-cache: ${{ inputs.delete-main-build-cache }}
         cache-swift-sdks: ${{ inputs.cache-swift-sdks }}
         cache-swift-toolchains: ${{ inputs.cache-swift-toolchains }}
         spm-cache-version: ${{ inputs.spm-cache-version }}

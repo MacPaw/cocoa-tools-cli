@@ -1,0 +1,11 @@
+name: "Purge build cache"
+description: "Delete the release build caches of refs/heads/main so the build matrix saves fresh ones. Needs actions: write and a runner the org IP allow list accepts."
+runs:
+  using: "composite"
+  steps:
+    - name: Delete main release build caches
+      shell: bash
+      run: "\"${GITHUB_ACTION_PATH}/scripts/purge-build-cache.bash\""
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GITHUB_REPOSITORY: ${{ github.repository }}

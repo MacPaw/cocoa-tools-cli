@@ -34,9 +34,6 @@ jobs:
       - load-env
     permissions:
       contents: read
-      # Required so the swift-cache action can delete the existing main build cache
-      # before saving a fresh one (cache keys are immutable).
-      actions: write
     env:
       package_name: ${{ needs.load-env.outputs.swift-package-name }}
       artifact_id: ${{ matrix.build-system }}-${{ matrix.swift-version }}${{ matrix.xcode-version && format('-{0}', matrix.xcode-version) }}-${{ matrix.platform }}-${{ matrix.os }}
@@ -80,6 +77,8 @@ jobs:
           configuration: debug
           binary-architecture: ${{ runner.arch }}
           binary-platform: ${{ matrix.platform }}
+          # Main cannot delete the cache from these runners (org IP allow list): restore and save on miss.
+          refresh-main-build-cache: false
 
       - name: Build with ${{ matrix.build-system }}
         run: mise tasks run "build:${BUILD_SYSTEM}" --configuration=debug
@@ -107,9 +106,6 @@ jobs:
       - load-env
     permissions:
       contents: read
-      # Required so the swift-cache action can delete the existing main build cache
-      # before saving a fresh one (cache keys are immutable).
-      actions: write
     runs-on: ubuntu-latest
     timeout-minutes: 15
     container: ${{ needs.load-env.outputs.container-image-name }}:${{ needs.load-env.outputs.container-image-tag }}
@@ -140,6 +136,7 @@ jobs:
           binary-platform: linux
           use-build-cache: true
           build-cache-suffix: lint
+          refresh-main-build-cache: false
 
       - name: Lint
         run: mise tasks run lint

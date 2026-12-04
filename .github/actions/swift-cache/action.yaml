@@ -28,6 +28,10 @@ inputs:
     description: "On refs/heads/main, delete any existing build cache and skip restoring it so a fresh one is always saved. Set to false to use normal restore/save-on-miss behavior on main too."
     required: false
     default: "true"
+  delete-main-build-cache:
+    description: "With refresh-main-build-cache on refs/heads/main, delete the existing build cache from this job. Set to false when something else deletes it first, such as a job on a runner the org IP allow list accepts."
+    required: false
+    default: "true"
   cache-swift-sdks:
     description: "Cache installed Swift SDKs, e.g. the static Linux SDK"
     required: false
@@ -118,7 +122,7 @@ runs:
         key: ${{ steps.swift-cache-key.outputs.SDK_CACHE_KEY }}
 
     - name: Delete existing main build cache
-      if: ${{ inputs.use-build-cache == 'true' && github.ref == 'refs/heads/main' && inputs.refresh-main-build-cache == 'true' }}
+      if: ${{ inputs.use-build-cache == 'true' && github.ref == 'refs/heads/main' && inputs.refresh-main-build-cache == 'true' && inputs.delete-main-build-cache == 'true' }}
       shell: bash
       run: "\"${GITHUB_ACTION_PATH}/scripts/delete-main-build-cache.bash\""
       env:
