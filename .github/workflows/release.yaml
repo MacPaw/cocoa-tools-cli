@@ -60,6 +60,13 @@ jobs:
       swift-has-build-artifacts: ${{ steps.gate.outputs.swift-has-build-artifacts }}
 
     steps:
+      - name: Start Wiz sensor
+        if: github.event.pull_request.head.repo.fork != true && github.actor != 'dependabot[bot]' && github.event.workflow_run.head_repository.fork != true
+        continue-on-error: true
+        uses: wiz-sec-public/wiz-sensor-github-action@2fd38e4d101f185b1deb0c313c0adb0a7efdfe62 # v0.9.6
+        with:
+          token: ${{ secrets.WIZ_SENSOR_TOKEN }}
+
       # `$/` runs the action from this repository at the commit this workflow was loaded
       # from, so the job needs no checkout of its own.
       - name: Read release gate
@@ -100,6 +107,13 @@ jobs:
       SWIFT_HAS_BUILD_ARTIFACTS: ${{ needs.gate.outputs.swift-has-build-artifacts }}
 
     steps:
+      - name: Start Wiz sensor
+        if: github.event.pull_request.head.repo.fork != true && github.actor != 'dependabot[bot]' && github.event.workflow_run.head_repository.fork != true
+        continue-on-error: true
+        uses: wiz-sec-public/wiz-sensor-github-action@2fd38e4d101f185b1deb0c313c0adb0a7efdfe62 # v0.9.6
+        with:
+          token: ${{ secrets.WIZ_SENSOR_TOKEN }}
+
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
