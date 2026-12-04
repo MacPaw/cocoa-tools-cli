@@ -132,6 +132,55 @@ struct HashiCorpVaultReaderTests {
     }
   }
 
+  // MARK: - Finish Tests
+
+  @Test("initialize after finish replaces the session")
+  func test_initialize_afterFinish_replacesSession() async throws {
+    // GIVEN: A reader that was already finished once
+    var configuration = try createMockConfiguration()
+    configuration.authenticationMethod = .token
+    var sut = HashiCorpVaultReader()
+    let sessionBeforeFinish = sut.urlSession
+    sut.finish()
+
+    // WHEN: Initializing it again
+    try await sut.initialize(configuration: configuration)
+
+    // THEN: It uses a fresh session instead of the invalidated one
+    #expect(sut.urlSession !== sessionBeforeFinish)
+  }
+
+  @Test("init creates the session from the given configuration")
+  func test_init_withURLSessionConfiguration_createsSessionFromIt() {
+    // GIVEN: A custom URL session configuration
+    let urlSessionConfiguration = URLSessionConfiguration.ephemeral
+    urlSessionConfiguration.httpMaximumConnectionsPerHost = 3
+
+    // WHEN: Creating a reader with it
+    let sut = HashiCorpVaultReader(urlSessionConfiguration: urlSessionConfiguration)
+    defer { sut.finish() }
+
+    // THEN: The reader's session uses that configuration
+    #expect(sut.urlSession.configuration.httpMaximumConnectionsPerHost == 3)
+  }
+
+  @Test("initialize keeps the given session configuration")
+  func test_initialize_afterInit_keepsSessionConfiguration() async throws {
+    // GIVEN: A reader created with a custom URL session configuration
+    var configuration = try createMockConfiguration()
+    configuration.authenticationMethod = .token
+    let urlSessionConfiguration = URLSessionConfiguration.ephemeral
+    urlSessionConfiguration.httpMaximumConnectionsPerHost = 3
+    var sut = HashiCorpVaultReader(urlSessionConfiguration: urlSessionConfiguration)
+    defer { sut.finish() }
+
+    // WHEN: Initializing it
+    try await sut.initialize(configuration: configuration)
+
+    // THEN: The fresh session still uses that configuration
+    #expect(sut.urlSession.configuration.httpMaximumConnectionsPerHost == 3)
+  }
+
   // MARK: - UniqueItem Tests
 
   // MARK: - Helper Methods

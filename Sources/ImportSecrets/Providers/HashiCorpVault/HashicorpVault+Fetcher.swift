@@ -34,6 +34,9 @@ extension Fetcher: SecretFetcherAsyncProtocol {
     try await reader.initialize(configuration: configuration)
   }
 
+  /// Releases the reader's resources, such as its URL session, once fetching is done.
+  public func finish() { reader.finish() }
+
   /// Fetches a single source item.
   /// - Parameters:
   ///   - item: A unique source item.

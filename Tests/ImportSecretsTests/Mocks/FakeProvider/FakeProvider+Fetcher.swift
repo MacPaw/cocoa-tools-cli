@@ -4,6 +4,7 @@ import SecretsInterface
 extension ImportSecrets.Providers.FakeProvider {
   final class Fetcher: @unchecked Sendable {
     var fetchItemCalls: [(item: Source.Item, keys: Set<String>, configuration: Source.Configuration)] = []
+    var finishCallsCount = 0
   }
 }
 
@@ -13,6 +14,8 @@ extension Fetcher: SecretFetcherProtocol {
   func initialize(configuration: ImportSecrets.Providers.FakeProvider.Source.Configuration?) async throws {}
 
   typealias Source = ImportSecrets.Providers.FakeProvider.Source
+
+  func finish() { finishCallsCount += 1 }
 
   func fetchItem(_ item: Source.Item, keys: Set<String>, configuration: Source.Configuration) throws -> [String: String]
   {

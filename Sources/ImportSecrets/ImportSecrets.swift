@@ -180,6 +180,9 @@ public struct ImportSecrets {
         for: configurationKey
       )
 
+      // Release the provider's resources (e.g. a URL session) however this iteration ends.
+      defer { sourceProvider.finish() }
+
       try await sourceProvider.initialize(configuration: sourceConfiguration)
 
       let fetchedSecretsResult: SecretsFetchResult =
