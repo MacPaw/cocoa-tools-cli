@@ -18,23 +18,24 @@ public struct TestsOTELReporter {
 
   /// The CI the run executed on, used to derive resource attributes.
   private let ci: any CIInterface
-  /// URL session used for the export request.
-  private let urlSession: URLSession
+  /// Configuration of the URL session that each export creates.
+  private let urlSessionConfiguration: URLSessionConfiguration
 
   /// Initializes a reporter.
   ///
   /// - Parameters:
   ///   - configuration: Configuration for this push.
   ///   - ci: The CI the run executed on. Defaults to the detected current CI.
-  ///   - urlSession: URL session used for the export request.
+  ///   - urlSessionConfiguration: Configuration of the URL session an export creates for its requests. The session
+  ///     lives for one export and is invalidated when it ends.
   public init(
     configuration: Configuration,
     ci: any CIInterface = CI.current,
-    urlSession: URLSession = URLSession.shared,
+    urlSessionConfiguration: URLSessionConfiguration = .ephemeral,
   ) {
     self.configuration = configuration
     self.ci = ci
-    self.urlSession = urlSession
+    self.urlSessionConfiguration = urlSessionConfiguration
   }
 
   /// Builds the OTLP payload for a test run without sending it.
@@ -128,7 +129,17 @@ public struct TestsOTELReporter {
       return payload
     }
 
-    try await send(payload, kind: "metrics", to: configuration.metricsURL, headers: configuration.headers)
+    // One session serves the metrics and every logs batch; invalidate it however the export ends.
+    let urlSession = URLSession(configuration: urlSessionConfiguration)
+    defer { urlSession.finishTasksAndInvalidate() }
+
+    try await send(
+      payload,
+      kind: "metrics",
+      to: configuration.metricsURL,
+      headers: configuration.headers,
+      using: urlSession,
+    )
 
     if let testRun {
       let logPayloads = try logPayloads(for: testRun)
@@ -138,6 +149,7 @@ public struct TestsOTELReporter {
           kind: "logs (batch \(index + 1)/\(logPayloads.count))",
           to: configuration.logsURL,
           headers: configuration.logsHeaders,
+          using: urlSession,
         )
       }
     }
@@ -152,8 +164,15 @@ public struct TestsOTELReporter {
   ///   - kind: What is being sent, for the log line, such as `metrics`.
   ///   - url: The URL to send it to.
   ///   - headers: Headers sent with the request.
+  ///   - urlSession: The session to send the request with.
   /// - Throws: ``Error`` if the collector rejects the payload, or a `URLSession` error.
-  private func send(_ body: Data, kind: String, to url: URL, headers: [String: String]) async throws {
+  private func send(
+    _ body: Data,
+    kind: String,
+    to url: URL,
+    headers: [String: String],
+    using urlSession: URLSession,
+  ) async throws {
     let safeURL = Error.redacted(url)
     var request = URLRequest(url: url)
     request.httpMethod = "POST"

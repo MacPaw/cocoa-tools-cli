@@ -31,14 +31,14 @@ struct TestsOTELReporterLogsTests {
   ///   - lokiEndpoint: Base URL of a separate Loki endpoint, if any.
   ///   - lokiHeaders: Headers for the logs request, if they differ from the metrics headers.
   ///   - ci: The CI the run executed on.
-  ///   - urlSession: URL session used for the export requests.
+  ///   - urlSessionConfiguration: Configuration of the URL session used for the export requests.
   /// - Returns: The configured reporter.
   /// - Throws: An error if the endpoint URL cannot be built.
   private func makeSUT(
     lokiEndpoint: String? = .none,
     lokiHeaders: [String: String]? = .none,
     ci: MockCI = MockCI(cicd: CI.CICD(run: CI.CICD.Run(number: "7"))),
-    urlSession: URLSession = .shared,
+    urlSessionConfiguration: URLSessionConfiguration = .ephemeral,
   ) throws -> TestsOTELReporter {
     TestsOTELReporter(
       configuration: TestsOTELReporter.Configuration(
@@ -49,7 +49,7 @@ struct TestsOTELReporterLogsTests {
         timestamp: Date(timeIntervalSince1970: 1_700_000_000),
       ),
       ci: ci,
-      urlSession: urlSession,
+      urlSessionConfiguration: urlSessionConfiguration,
     )
   }
 
@@ -186,7 +186,7 @@ struct TestsOTELReporterLogsTests {
     // GIVEN — a reporter over a stubbed network
     let stub = StubURLProtocol.install(statusCodes: [])
     defer { stub.uninstall() }
-    let sut = try makeSUT(urlSession: stub.session)
+    let sut = try makeSUT(urlSessionConfiguration: stub.configuration)
 
     // WHEN
     try await sut.report(testRun: Self.testRun, lineCoverage: .none)
@@ -207,7 +207,7 @@ struct TestsOTELReporterLogsTests {
     let sut = try makeSUT(
       lokiEndpoint: "https://loki.example:3100/otlp",
       lokiHeaders: ["authorization": "loki"],
-      urlSession: stub.session,
+      urlSessionConfiguration: stub.configuration,
     )
 
     // WHEN
@@ -224,7 +224,7 @@ struct TestsOTELReporterLogsTests {
     // GIVEN — a collector that accepts the metrics but has no logs pipeline
     let stub = StubURLProtocol.install(statusCodes: [200, 404])
     defer { stub.uninstall() }
-    let sut = try makeSUT(urlSession: stub.session)
+    let sut = try makeSUT(urlSessionConfiguration: stub.configuration)
 
     // WHEN / THEN — the command is told, and the metrics were already delivered
     await #expect(throws: TestsOTELReporter.Error.self) {
@@ -238,7 +238,7 @@ struct TestsOTELReporterLogsTests {
     // GIVEN — a report of line coverage only
     let stub = StubURLProtocol.install(statusCodes: [])
     defer { stub.uninstall() }
-    let sut = try makeSUT(urlSession: stub.session)
+    let sut = try makeSUT(urlSessionConfiguration: stub.configuration)
 
     // WHEN
     try await sut.report(testRun: .none, lineCoverage: .none)
@@ -259,10 +259,10 @@ private final class StubURLProtocol: URLProtocol, @unchecked Sendable {
 
   private static let state = LockedState(State())
 
-  /// A scripted URL session and the requests it saw.
+  /// A scripted URL session configuration and the requests it saw.
   struct Handle {
-    /// The URL session routing every request through the stub.
-    let session: URLSession
+    /// The URL session configuration routing every request through the stub.
+    let configuration: URLSessionConfiguration
 
     /// Requests received so far, in order.
     var requests: [URLRequest] { StubURLProtocol.state.withLock { $0.requests } }
@@ -275,12 +275,12 @@ private final class StubURLProtocol: URLProtocol, @unchecked Sendable {
   ///
   /// - Parameter statusCodes: Status codes answered to the first requests, in order; later
   ///   requests get 200.
-  /// - Returns: A handle to the session and the recorded requests.
+  /// - Returns: A handle to the configuration and the recorded requests.
   static func install(statusCodes: [Int]) -> Handle {
     state.withLock { $0 = State(requests: [], statusCodes: statusCodes) }
     let configuration = URLSessionConfiguration.ephemeral
     configuration.protocolClasses = [StubURLProtocol.self]
-    return Handle(session: URLSession(configuration: configuration))
+    return Handle(configuration: configuration)
   }
 
   override class func canInit(with request: URLRequest) -> Bool { true }
