@@ -24,10 +24,6 @@ inputs:
     description: "Use build cache"
     required: false
     default: "true"
-  refresh-main-build-cache:
-    description: "On refs/heads/main, delete any existing build cache and skip restoring it so a fresh one is always saved. Set to false to use normal restore/save-on-miss behavior on main too."
-    required: false
-    default: "true"
   cache-swift-sdks:
     description: "Cache installed Swift SDKs, e.g. the static Linux SDK"
     required: false
@@ -117,18 +113,9 @@ runs:
           ~/Library/org.swift.swiftpm/swift-sdks
         key: ${{ steps.swift-cache-key.outputs.SDK_CACHE_KEY }}
 
-    - name: Delete existing main build cache
-      if: ${{ inputs.use-build-cache == 'true' && github.ref == 'refs/heads/main' && inputs.refresh-main-build-cache == 'true' }}
-      shell: bash
-      run: "\"${GITHUB_ACTION_PATH}/scripts/delete-main-build-cache.bash\""
-      env:
-        GITHUB_TOKEN: ${{ github.token }}
-        GITHUB_REPOSITORY: ${{ github.repository }}
-        CACHE_KEY: ${{ steps.swift-cache-key.outputs.BUILD_CACHE_KEY }}
-
     - name: Restore Swift Build Intermediate Files
       id: restore-build-cache
-      if: ${{ inputs.use-build-cache == 'true' && !(github.ref == 'refs/heads/main' && inputs.refresh-main-build-cache == 'true') }}
+      if: ${{ inputs.use-build-cache == 'true' }}
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: |
@@ -149,11 +136,7 @@ runs:
 
     - name: Cache Swift Build Intermediate Files
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-      if: >-
-        ${{ inputs.use-build-cache == 'true' && (
-          (github.ref == 'refs/heads/main' && inputs.refresh-main-build-cache == 'true') ||
-          steps.restore-build-cache.outputs.cache-matched-key == ''
-        ) }}
+      if: ${{ inputs.use-build-cache == 'true' && steps.restore-build-cache.outputs.cache-matched-key == '' }}
       with:
         path: |
           ./.build

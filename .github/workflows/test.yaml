@@ -34,9 +34,6 @@ jobs:
       - load-env
     permissions:
       contents: read
-      # Required so the swift-cache action can delete the existing main build cache
-      # before saving a fresh one (cache keys are immutable).
-      actions: write
     env:
       package_name: ${{ needs.load-env.outputs.swift-package-name }}
       artifact_id: ${{ matrix.build-system }}-${{ matrix.swift-version }}${{ matrix.xcode-version && format('-{0}', matrix.xcode-version) }}-${{ matrix.platform }}-${{ matrix.os }}
@@ -107,9 +104,6 @@ jobs:
       - load-env
     permissions:
       contents: read
-      # Required so the swift-cache action can delete the existing main build cache
-      # before saving a fresh one (cache keys are immutable).
-      actions: write
     runs-on: ubuntu-latest
     timeout-minutes: 15
     container: ${{ needs.load-env.outputs.container-image-name }}:${{ needs.load-env.outputs.container-image-tag }}
