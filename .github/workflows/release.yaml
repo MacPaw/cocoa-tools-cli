@@ -83,7 +83,7 @@ jobs:
       - gate
     if: ${{ needs.gate.outputs.should-proceed == 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
     permissions:
       contents: write
       # Required by actions/attest-build-provenance to sign the attestation.

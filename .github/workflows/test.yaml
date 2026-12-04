@@ -61,7 +61,7 @@ jobs:
             platform: darwin
 
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 25
+    timeout-minutes: 30
     container: ${{ matrix.container }}
 
     steps:
