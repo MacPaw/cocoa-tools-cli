@@ -13,7 +13,10 @@ local builtin_linters = new Mapping<String, Step> {
     ["check_executables_have_shebangs"] = Builtins.check_executables_have_shebangs
     ["check_symlinks"] = Builtins.check_symlinks
     ["gitleaks"] = Builtins.gitleaks
-    ["jq"] = Builtins.jq
+    // The builtin always sorts keys; VS Code configs keep a deliberate key order.
+    ["jq"] = (Builtins.jq) {
+        exclude = List(".vscode/**")
+    }
     ["mise"] = Builtins.mise
     ["newlines"] = Builtins.newlines
     ["trailing_whitespace"] = Builtins.trailing_whitespace
