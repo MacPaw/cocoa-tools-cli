@@ -43,7 +43,7 @@ jobs:
   require-test:
     name: Require Test
     if: ${{ github.event_name == 'workflow_run' }}
-    runs-on: ubuntu-latest
+    runs-on: github-hosted-static-ip
     timeout-minutes: 5
     permissions:
       contents: read
@@ -252,7 +252,7 @@ jobs:
     name: Build check
     needs:
       - build
-    runs-on: ubuntu-latest
+    runs-on: github-hosted-static-ip
     timeout-minutes: 5
     permissions:
       contents: read
