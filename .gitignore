@@ -15,7 +15,7 @@ Binary/
 *.local
 
 !/mise-tasks/build/
-/.vscode/settings.json
+/.vscode/
 /Derived
 *.xcodeproj
 
