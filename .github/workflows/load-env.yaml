@@ -77,7 +77,7 @@ on:
 
 jobs:
   load-env:
-    runs-on: ubuntu-latest
+    runs-on: github-hosted-static-ip
     outputs:
       swift-version: ${{ steps.common-env.outputs.swift-version }}
       swift-package-name: ${{ steps.common-env.outputs.swift-package-name }}

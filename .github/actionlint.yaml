@@ -6,6 +6,7 @@ paths:
     ignore:
       # Ignore the specific error
       - "label \"ubuntu-26.04-arm\" is unknown"
+      - "label \"github-hosted-static-ip\" is unknown"
       # `uses: $/<path>/` runs an action from this repository at the commit the workflow was
       # loaded from, without a checkout. actionlint 1.7.12 does not know the syntax yet and
       # reports it as a missing ref.
