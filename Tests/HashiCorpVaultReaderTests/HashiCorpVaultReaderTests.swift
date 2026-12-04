@@ -132,6 +132,56 @@ struct HashiCorpVaultReaderTests {
     }
   }
 
+  // MARK: - Finish Tests
+
+  @Test("initialize after finish replaces an owned session")
+  func test_initialize_afterFinishWithOwnedSession_replacesSession() async throws {
+    // GIVEN: A reader that owns its session, already finished once
+    var configuration = try createMockConfiguration()
+    configuration.authenticationMethod = .token
+    var sut = HashiCorpVaultReader()
+    let sessionBeforeFinish = sut.urlSession
+    sut.finish()
+
+    // WHEN: Initializing it again
+    try await sut.initialize(configuration: configuration)
+
+    // THEN: It uses a fresh session instead of the invalidated one
+    #expect(sut.urlSession !== sessionBeforeFinish)
+  }
+
+  @Test("initialize keeps an injected session")
+  func test_initialize_withInjectedSession_keepsSession() async throws {
+    // GIVEN: A reader created with a caller-owned session
+    var configuration = try createMockConfiguration()
+    configuration.authenticationMethod = .token
+    let session = URLSession(configuration: .ephemeral)
+    defer { session.invalidateAndCancel() }
+    var sut = HashiCorpVaultReader(urlSession: session)
+
+    // WHEN: Initializing it
+    try await sut.initialize(configuration: configuration)
+
+    // THEN: The injected session is still the one in use
+    #expect(sut.urlSession === session)
+  }
+
+  @Test("finish leaves an injected session usable")
+  func test_finish_withInjectedSession_doesNotInvalidateSession() async throws {
+    // GIVEN: A reader created with a caller-owned session
+    let session = URLSession(configuration: .ephemeral)
+    defer { session.invalidateAndCancel() }
+    let sut = HashiCorpVaultReader(urlSession: session)
+
+    // WHEN: Finishing the reader
+    sut.finish()
+
+    // THEN: The session still accepts tasks (creating one on an invalidated session traps)
+    let task = session.dataTask(with: URL(string: "https://vault.example.com")!)
+    task.cancel()
+    #expect(task.state != .completed)
+  }
+
   // MARK: - UniqueItem Tests
 
   // MARK: - Helper Methods

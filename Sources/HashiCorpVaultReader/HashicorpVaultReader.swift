@@ -13,6 +13,13 @@ public protocol HashiCorpVaultReaderProtocol: Sendable {
   /// - Throws: An error if initialization failed.
   mutating func initialize(configuration: HashiCorpVaultReader.Configuration?) async throws
 
+  /// Releases resources held by this reader once fetching is done.
+  ///
+  /// Call it after the last ``fetchItem(_:keys:configuration:)``. A reader that owns its URL session invalidates it
+  /// (letting in-flight tasks finish); ``initialize(configuration:)`` prepares a fresh session, so the reader can be
+  /// reused afterwards.
+  func finish()
+
   /// Fetch secrets from HashiCorp Vault.
   ///
   /// - Parameters:
@@ -34,16 +41,21 @@ public struct HashiCorpVaultReader {
   private(set) var vaultToken: String?
 
   /// An URL session used for for API requests.
-  let urlSession: URLSession
+  private(set) var urlSession: URLSession
+
+  /// Whether the reader created ``urlSession`` itself, and so is responsible for invalidating it.
+  private let ownsURLSession: Bool
 
   /// Initialize a new HashiCorp Vault reader.
   ///
   /// - Parameters:
   ///   - vaultToken: A vault token to authorize with.
-  ///   - urlSession: An URLSession to use to fetch secrets from Vault.
-  public init(vaultToken: String? = .none, urlSession: URLSession = URLSession.vault) {
+  ///   - urlSession: An URLSession to use to fetch secrets from Vault. When `nil` the reader creates and owns a
+  ///     session, invalidating it in ``finish()``. A passed session is never invalidated by the reader.
+  public init(vaultToken: String? = .none, urlSession: URLSession? = .none) {
     self.vaultToken = vaultToken
-    self.urlSession = urlSession
+    self.urlSession = urlSession ?? .vault
+    self.ownsURLSession = urlSession == nil
   }
 }
 
@@ -57,8 +69,13 @@ extension HashiCorpVaultReader: HashiCorpVaultReaderProtocol {
   /// - Throws: An error if initialization failed.
   mutating public func initialize(configuration: Configuration?) async throws {
     guard let configuration else { throw Error.noConfigsForItem }
+    // A previous `finish()` may have invalidated the owned session, so start every run with a fresh one.
+    if ownsURLSession { urlSession = .vault }
     self.vaultToken = try await authenticate(configuration: configuration)
   }
+
+  /// Invalidates the URL session if the reader owns it, letting in-flight tasks finish.
+  public func finish() { if ownsURLSession { urlSession.finishTasksAndInvalidate() } }
 
   /// Fetches a single source item.
   /// - Parameters:
