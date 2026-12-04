@@ -125,9 +125,6 @@ jobs:
     if: ${{ !cancelled() && needs.load-env.result == 'success' && (needs.assess-release.result == 'success' || needs.assess-release.result == 'skipped') }}
     permissions:
       contents: read
-      # Required so the swift-cache action can delete the existing main build cache
-      # before saving a fresh one (cache keys are immutable).
-      actions: write
     env:
       package_name: ${{ needs.load-env.outputs.swift-package-name }}
       should_release: ${{ needs.assess-release.outputs.should-proceed == 'true' }}

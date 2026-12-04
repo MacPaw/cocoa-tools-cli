@@ -25,9 +25,9 @@ inputs:
     required: false
     default: "true"
   refresh-main-build-cache:
-    description: "On refs/heads/main, delete any existing build cache and skip restoring it so a fresh one is always saved. Set to false to use normal restore/save-on-miss behavior on main too."
+    description: "On refs/heads/main, delete any existing build cache so a fresh one is always saved. Needs a token with actions: write that the org IP allow list accepts, which most runners do not have, so it is off by default: main restores and saves on miss like every other ref. Set to true to refresh."
     required: false
-    default: "true"
+    default: "false"
   cache-swift-sdks:
     description: "Cache installed Swift SDKs, e.g. the static Linux SDK"
     required: false
