@@ -78,6 +78,7 @@ on:
 jobs:
   load-env:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
       swift-version: ${{ steps.common-env.outputs.swift-version }}
       swift-package-name: ${{ steps.common-env.outputs.swift-package-name }}
@@ -93,7 +94,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           # Callers triggered by workflow_run pass the commit that was built, because the
           # ref that starts such a run is the default branch. An empty value keeps the

@@ -297,7 +297,7 @@ OUTPUT=""
 while getopts "a:c:p:-:" OPTSPEC; do
 
   # support long options: https://stackoverflow.com/a/28466267/519360
-  if [ "$OPTSPEC" = "-" ]; then   # long option: reformulate OPT and OPTARG
+  if [ "$OPTSPEC" = "-" ]; then # long option: reformulate OPT and OPTARG
     OPTSPEC="${OPTARG%%=*}"       # extract long option name
     OPTARG="${OPTARG#"$OPTSPEC"}" # extract long option argument (may be empty)
     OPTARG="${OPTARG#=}"          # if long option argument, remove assigning `=`

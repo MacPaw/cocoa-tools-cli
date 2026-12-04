@@ -17,10 +17,22 @@ mpct is a modular Swift CLI project targeting macOS 15+ that helps engineers wit
 1. Add `mpct` to the `[tools]` section in your `mise.toml`
     ```toml
     [tools]
-    "ubi:MacPaw/cocoa-tools-cli" = { version = "latest", exe = "mpct" }
+    "github:MacPaw/cocoa-tools-cli" = { version = "latest", version_prefix = "" }
     ```
 
 2. Run `mise install`.
+
+#### Linux
+
+Releases ship two Linux builds per architecture (`x86_64`, `aarch64`):
+
+- **`musl`** is fully static and has no runtime dependencies. Use it on Alpine, minimal containers and older distributions.
+- **`gnu`** links these system libraries dynamically, so install them first:
+  - `libcurl` (`libcurl.so.4`)
+  - `libxml2` (`libxml2.so.16`)
+  - glibc 2.43 or newer, plus `libstdc++` and `libgcc_s`
+
+  The Swift runtime and Foundation are linked statically. On a distribution without these versions, use the `musl` build.
 
 ## 🛠 Commands
 

@@ -35,7 +35,7 @@ runs:
     - name: Read release gate
       id: gate
       shell: bash
-      run: "${GITHUB_ACTION_PATH}/scripts/read-release-gate.bash"
+      run: "\"${GITHUB_ACTION_PATH}/scripts/read-release-gate.bash\""
       env:
         GITHUB_TOKEN: ${{ inputs.github-token }}
         RUN_ID: ${{ inputs.run-id }}

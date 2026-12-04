@@ -44,6 +44,7 @@ jobs:
     name: Require Test
     if: ${{ github.event_name == 'workflow_run' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: read
       statuses: write
@@ -85,6 +86,7 @@ jobs:
     # Only the main path reaches Build through Test, and that is the only path that releases.
     if: ${{ github.event_name == 'workflow_run' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: read
     outputs:
@@ -97,7 +99,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           # A workflow_run run starts from the default branch, so the commit Test validated
           # is pinned explicitly here and in every job below.
@@ -201,7 +203,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
           fetch-depth: 1
@@ -236,7 +238,7 @@ jobs:
 
       - name: Upload release archives
         if: ${{ needs.load-env.outputs.swift-has-build-artifacts == 'true' }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: binaries-${{ env.artifact_id }}
           path: |
@@ -251,6 +253,7 @@ jobs:
     needs:
       - build
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: read
       statuses: write
@@ -284,6 +287,7 @@ jobs:
       - check
     if: ${{ needs.assess-release.outputs.should-proceed == 'true' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: read
 

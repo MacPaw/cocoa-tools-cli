@@ -71,7 +71,7 @@ runs:
     - name: Cache Key
       id: swift-cache-key
       shell: bash
-      run: "${GITHUB_ACTION_PATH}/scripts/resolve-cache-key.bash"
+      run: "\"${GITHUB_ACTION_PATH}/scripts/resolve-cache-key.bash\""
       env:
         BUILD_SYSTEM: ${{ inputs.build-system }}
         SWIFT_VERSION: ${{ inputs.swift-version }}
@@ -90,7 +90,7 @@ runs:
         LIBC_IMPLEMENTATION: ${{ inputs.libc-implementation }}
 
     - name: Cache Swift packages
-      uses: actions/cache@v6
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: |
           ./Package.resolved
@@ -108,7 +108,7 @@ runs:
         key: ${{ steps.swift-cache-key.outputs.SPM_CACHE_KEY }}
 
     - name: Cache Swift SDKs
-      uses: actions/cache@v6
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       if: ${{ inputs.cache-swift-sdks == 'true' }}
       with:
         # SwiftPM keeps installed SDK bundles in the first path on Linux and in the second on Darwin.
@@ -120,7 +120,7 @@ runs:
     - name: Delete existing main build cache
       if: ${{ inputs.use-build-cache == 'true' && github.ref == 'refs/heads/main' && inputs.refresh-main-build-cache == 'true' }}
       shell: bash
-      run: "${GITHUB_ACTION_PATH}/scripts/delete-main-build-cache.bash"
+      run: "\"${GITHUB_ACTION_PATH}/scripts/delete-main-build-cache.bash\""
       env:
         GITHUB_TOKEN: ${{ github.token }}
         GITHUB_REPOSITORY: ${{ github.repository }}
@@ -129,7 +129,7 @@ runs:
     - name: Restore Swift Build Intermediate Files
       id: restore-build-cache
       if: ${{ inputs.use-build-cache == 'true' && !(github.ref == 'refs/heads/main' && inputs.refresh-main-build-cache == 'true') }}
-      uses: actions/cache/restore@v6
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: |
           ./.build
@@ -148,7 +148,7 @@ runs:
           ${{ steps.swift-cache-key.outputs.DEFAULT_BUILD_CACHE_KEY }}
 
     - name: Cache Swift Build Intermediate Files
-      uses: actions/cache@v6
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       if: >-
         ${{ inputs.use-build-cache == 'true' && (
           (github.ref == 'refs/heads/main' && inputs.refresh-main-build-cache == 'true') ||

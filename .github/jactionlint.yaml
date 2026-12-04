@@ -1,0 +1,9 @@
+ignores:
+  - rule: dangerous-triggers
+    file: .github/workflows/build.yaml
+    reason: >-
+      Build runs on main after the Test workflow, so release archives only come from a commit that passed all of Test. The workflow_run path fails unless the upstream Test run was a push (require-test), which excludes fork pull requests, and it checks out the pushed head SHA.
+  - rule: dangerous-triggers
+    file: .github/workflows/release.yaml
+    reason: >-
+      Release publishes the archives of the Build run that triggered it, and the gate job stops unless that run uploaded the release gate artifact. Build uploads it only for a releasable commit that built green from a push to main.

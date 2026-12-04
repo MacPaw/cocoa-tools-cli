@@ -17,7 +17,7 @@ runs:
   steps:
     - name: Post commit status
       shell: bash
-      run: "${GITHUB_ACTION_PATH}/scripts/report-commit-status.bash"
+      run: "\"${GITHUB_ACTION_PATH}/scripts/report-commit-status.bash\""
       env:
         GH_TOKEN: ${{ github.token }}
         COMMIT_STATUS_STATE: ${{ inputs.state }}

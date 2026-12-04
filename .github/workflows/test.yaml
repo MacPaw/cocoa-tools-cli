@@ -61,11 +61,12 @@ jobs:
             platform: darwin
 
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     container: ${{ matrix.container }}
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 1
 
@@ -93,7 +94,7 @@ jobs:
           DERIVED_DATA_PATH: DerivedData
 
       - name: Upload test results
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: test-results-${{ env.artifact_id }}
           path: |
@@ -110,11 +111,12 @@ jobs:
       # before saving a fresh one (cache keys are immutable).
       actions: write
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     container: ${{ needs.load-env.outputs.container-image-name }}:${{ needs.load-env.outputs.container-image-tag }}
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 1
 
@@ -135,6 +137,7 @@ jobs:
           swift-toolchain-selector: ${{ needs.load-env.outputs.swift-toolchain-selector }}
           build-system: swift
           configuration: debug
+          binary-platform: linux
           use-build-cache: true
           build-cache-suffix: lint
 
@@ -148,6 +151,7 @@ jobs:
       - test
       - lint
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     # Runs on every non-cancelled path so this required check always reports a real conclusion.
     # A skipped check counts as passing in branch protection, so the action below fails the job
     # instead of an `if:` guard skipping it.

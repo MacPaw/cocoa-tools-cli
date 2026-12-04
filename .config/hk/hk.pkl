@@ -1,5 +1,5 @@
-amends "package://github.com/jdx/hk/releases/download/v2.11.0/hk@2.11.0#/Config.pkl"
-import "package://github.com/jdx/hk/releases/download/v2.11.0/hk@2.11.0#/Builtins.pkl"
+amends "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
 
 local shellScriptsMatch: List<FileSelector> = List(
     new FileSelector { glob = List("**/*.sh", "**/*.bash") },
@@ -25,7 +25,7 @@ local project_linters = new Mapping<String, Step> {
         check = "./scripts/tools/yamlfmt/yamlfmt.bash --lint {{files}}"
         fix = "./scripts/tools/yamlfmt/yamlfmt.bash --format {{files}}"
     }
-    ["actionlint"] = (Builtins.actionlint) {
+    ["jactionlint"] = (Builtins.jactionlint) {
         depends = List("yamlfmt")
     }
     // Project wrappers: ShellCheck config via SHELLCHECK_RCFILE / .shellcheckrc;
