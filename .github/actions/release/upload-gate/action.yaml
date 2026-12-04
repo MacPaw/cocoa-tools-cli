@@ -27,7 +27,7 @@ runs:
     # even for a job that never checks the repository out.
     - name: Write release gate
       shell: bash
-      run: "${GITHUB_ACTION_PATH}/scripts/write-release-gate.bash"
+      run: "\"${GITHUB_ACTION_PATH}/scripts/write-release-gate.bash\""
       env:
         GATE_PATH: release-gate.json
         VERSION: ${{ inputs.version }}

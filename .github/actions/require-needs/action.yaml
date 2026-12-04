@@ -9,6 +9,6 @@ runs:
   steps:
     - name: Require every needed job to have succeeded
       shell: bash
-      run: "${GITHUB_ACTION_PATH}/scripts/require-needs.bash"
+      run: "\"${GITHUB_ACTION_PATH}/scripts/require-needs.bash\""
       env:
         NEEDS_JSON: ${{ inputs.needs }}

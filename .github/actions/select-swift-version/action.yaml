@@ -27,19 +27,19 @@ runs:
     - name: Setup Xcode
       if: ${{ inputs.xcode-version != '' && runner.os == 'macOS' && inputs.build-system == 'xcodebuild' }}
       shell: bash
-      run: "${GITHUB_ACTION_PATH}/scripts/setup-xcode.bash"
+      run: "\"${GITHUB_ACTION_PATH}/scripts/setup-xcode.bash\""
       env:
         XCODE_VERSION: ${{ inputs.xcode-version }}
 
     - id: swiftly-deps-install
       name: Install Swiftly dependencies
       shell: bash
-      run: "${GITHUB_ACTION_PATH}/scripts/install-swiftly-dependencies.bash"
+      run: "\"${GITHUB_ACTION_PATH}/scripts/install-swiftly-dependencies.bash\""
 
     - id: swiftly-install
       name: Download and initialize Swiftly
       shell: bash
-      run: "${GITHUB_ACTION_PATH}/scripts/install-swiftly.bash"
+      run: "\"${GITHUB_ACTION_PATH}/scripts/install-swiftly.bash\""
 
     - name: Cache Swift toolchains
       uses: actions/cache@v6
@@ -62,7 +62,7 @@ runs:
       name: Install Swift toolchain ${{ inputs.swift-version }}
       if: ${{ inputs.build-system == 'swift' }}
       shell: bash
-      run: "${GITHUB_ACTION_PATH}/scripts/swiftly-install-swift-toolchain.bash"
+      run: "\"${GITHUB_ACTION_PATH}/scripts/swiftly-install-swift-toolchain.bash\""
       env:
         SWIFT_VERSION: ${{ inputs.swift-version }}
         SWIFT_TOOLCHAIN_SELECTOR: ${{ inputs.swift-toolchain-selector }}
@@ -70,11 +70,11 @@ runs:
     - name: Link swiftly
       if: ${{ inputs.build-system == 'swift' }}
       shell: bash
-      run: "${GITHUB_ACTION_PATH}/scripts/link-swiftly.bash"
+      run: "\"${GITHUB_ACTION_PATH}/scripts/link-swiftly.bash\""
       env:
         SWIFT_VERSION: ${{ inputs.swift-version }}
         SWIFT_TOOLCHAIN_SELECTOR: ${{ inputs.swift-toolchain-selector }}
 
     - name: Swift versions and SDKs installed
       shell: bash
-      run: "${GITHUB_ACTION_PATH}/scripts/list-swift-sdks.bash"
+      run: "\"${GITHUB_ACTION_PATH}/scripts/list-swift-sdks.bash\""

@@ -71,7 +71,7 @@ runs:
     - name: Cache Key
       id: swift-cache-key
       shell: bash
-      run: "${GITHUB_ACTION_PATH}/scripts/resolve-cache-key.bash"
+      run: "\"${GITHUB_ACTION_PATH}/scripts/resolve-cache-key.bash\""
       env:
         BUILD_SYSTEM: ${{ inputs.build-system }}
         SWIFT_VERSION: ${{ inputs.swift-version }}
@@ -120,7 +120,7 @@ runs:
     - name: Delete existing main build cache
       if: ${{ inputs.use-build-cache == 'true' && github.ref == 'refs/heads/main' && inputs.refresh-main-build-cache == 'true' }}
       shell: bash
-      run: "${GITHUB_ACTION_PATH}/scripts/delete-main-build-cache.bash"
+      run: "\"${GITHUB_ACTION_PATH}/scripts/delete-main-build-cache.bash\""
       env:
         GITHUB_TOKEN: ${{ github.token }}
         GITHUB_REPOSITORY: ${{ github.repository }}

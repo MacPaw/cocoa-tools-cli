@@ -135,6 +135,7 @@ jobs:
           swift-toolchain-selector: ${{ needs.load-env.outputs.swift-toolchain-selector }}
           build-system: swift
           configuration: debug
+          binary-platform: linux
           use-build-cache: true
           build-cache-suffix: lint
 

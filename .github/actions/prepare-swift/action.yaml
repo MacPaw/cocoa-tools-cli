@@ -64,7 +64,7 @@ runs:
     - name: Install CLI dependencies
       shell: bash
       if: ${{ runner.os == 'Linux' }}
-      run: "${GITHUB_ACTION_PATH}/scripts/linux/install-cli-tools.bash"
+      run: "\"${GITHUB_ACTION_PATH}/scripts/linux/install-cli-tools.bash\""
 
     - name: Install mise
       uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c
