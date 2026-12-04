@@ -9,10 +9,14 @@ updates:
     directory: "/"
     schedule:
       interval: "quarterly"
+    cooldown:
+      default-days: 7
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "quarterly"
+    cooldown:
+      default-days: 7
     ignore:
       # Dependabot cannot clone this private repository, and one unreachable
       # dependency fails the whole github-actions run. The action is pinned to a
