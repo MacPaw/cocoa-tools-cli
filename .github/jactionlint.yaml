@@ -1,3 +1,9 @@
+# Runner group of GitHub-hosted runners with static IPs on the org IP allow list. It is a
+# runner group label, not an actual self-hosted runner.
+self-hosted-runner:
+  labels:
+    - github-hosted-static-ip
+
 ignores:
   - rule: dangerous-triggers
     file: .github/workflows/build.yaml

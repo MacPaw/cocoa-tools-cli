@@ -43,7 +43,7 @@ jobs:
   gate:
     name: Gate
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
-    runs-on: ubuntu-latest
+    runs-on: github-hosted-static-ip
     timeout-minutes: 5
     permissions:
       contents: read
@@ -82,7 +82,7 @@ jobs:
     needs:
       - gate
     if: ${{ needs.gate.outputs.should-proceed == 'true' }}
-    runs-on: ubuntu-latest
+    runs-on: github-hosted-static-ip
     timeout-minutes: 5
     permissions:
       contents: write
