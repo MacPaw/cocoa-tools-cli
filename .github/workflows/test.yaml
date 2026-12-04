@@ -157,6 +157,12 @@ jobs:
     # instead of an `if:` guard skipping it.
     if: ${{ !cancelled() }}
     steps:
+      - name: Start Wiz sensor
+        if: github.event.pull_request.head.repo.fork != true && github.actor != 'dependabot[bot]'
+        continue-on-error: true
+        uses: wiz-sec-public/wiz-sensor-github-action@2fd38e4d101f185b1deb0c313c0adb0a7efdfe62 # v0.9.6
+        with:
+          token: ${{ secrets.WIZ_SENSOR_TOKEN }}
       # `$/` runs the action from this repository at the commit this workflow was loaded
       # from, so the job needs no checkout of its own.
       - name: Require every needed job to have succeeded
