@@ -91,30 +91,6 @@ struct ImportSecretsFetchingTests {
     #expect(self.fakeProviderFetcher.fetchItemCalls.count == 1)
   }
 
-  @Test("ImportSecrets finishes the provider after fetching")
-  func test_importSecrets_finishesProviderAfterFetching() async throws {
-    // GIVEN: Configuration with a secret available from the fake provider
-    let configuration = try buildConfiguration(includeSecrets: ["TEST_MPCT_SECRET4_FAKE_ONLY_"])
-
-    // WHEN: Getting secrets from configuration
-    _ = try await ImportSecrets.getSecrets(configuration: configuration)
-
-    // THEN: The provider's fetcher was finished exactly once
-    #expect(self.fakeProviderFetcher.finishCallsCount == 1)
-  }
-
-  @Test("ImportSecrets finishes the provider when fetching fails")
-  func test_importSecrets_finishesProviderWhenFetchingFails() async throws {
-    // GIVEN: Configuration whose secret is missing in every provider
-    let configuration = try buildConfiguration(includeSecrets: ["TEST_MPCT_SECRET6_OP_MISSING_FAKE_MISSING_"])
-
-    // WHEN: Getting secrets from configuration fails
-    _ = try? await ImportSecrets.getSecrets(configuration: configuration)
-
-    // THEN: The provider's fetcher was still finished
-    #expect(self.fakeProviderFetcher.finishCallsCount == 1)
-  }
-
   // MARK: - Error Scenarios Based on YamlMocks Comments
 
   @Test("ImportSecrets throws error when both 1Password and fake provider fail")

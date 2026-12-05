@@ -13,12 +13,6 @@ public protocol HashiCorpVaultReaderProtocol: Sendable {
   /// - Throws: An error if initialization failed.
   mutating func initialize(configuration: HashiCorpVaultReader.Configuration?) async throws
 
-  /// Releases resources held by this reader once fetching is done.
-  ///
-  /// Call it after the last ``fetchItem(_:keys:configuration:)``. ``HashiCorpVaultReader`` has nothing to release: it
-  /// never invalidates its URL session, see ``HashiCorpVaultReader/init(vaultToken:urlSessionConfiguration:)``.
-  func finish()
-
   /// Fetch secrets from HashiCorp Vault.
   ///
   /// - Parameters:
@@ -41,7 +35,7 @@ public struct HashiCorpVaultReader {
 
   /// An URL session used for API requests.
   ///
-  /// It is never deallocated: see ``init(vaultToken:urlSessionConfiguration:)``.
+  /// It is never invalidated or replaced: see ``init(vaultToken:urlSessionConfiguration:)``.
   let urlSession: URLSession
 
   /// Initialize a new HashiCorp Vault reader.
@@ -51,13 +45,11 @@ public struct HashiCorpVaultReader {
   ///   - urlSessionConfiguration: A configuration to create the URL session with, which is used to fetch secrets from
   ///     Vault.
   ///
-  /// - Important: The session is intentionally leaked. On Linux, swift-corelibs-foundation aborts ("`_MultiHandle`
-  ///   deallocated with non-zero retain count") when a session that opened a connection is deallocated, and
-  ///   invalidating it does not prevent that. The process exit reclaims it.
+  /// - Important: The session is never invalidated or replaced. On Linux, invalidating a session and then releasing
+  ///   it made swift-corelibs-foundation abort ("`_MultiHandle` deallocated with non-zero retain count").
   public init(vaultToken: String? = .none, urlSessionConfiguration: URLSessionConfiguration = .vault) {
     self.vaultToken = vaultToken
     let urlSession = URLSession(configuration: urlSessionConfiguration)
-    _ = Unmanaged.passRetained(urlSession)
     self.urlSession = urlSession
   }
 }
@@ -74,9 +66,6 @@ extension HashiCorpVaultReader: HashiCorpVaultReaderProtocol {
     guard let configuration else { throw Error.noConfigsForItem }
     self.vaultToken = try await authenticate(configuration: configuration)
   }
-
-  /// Does nothing: the URL session is never invalidated or released, see ``init(vaultToken:urlSessionConfiguration:)``.
-  public func finish() {}
 
   /// Fetches a single source item.
   /// - Parameters:

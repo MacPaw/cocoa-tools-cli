@@ -41,14 +41,6 @@ public protocol SecretProviderProtocol: Sendable {
   ///
   /// - Throws: An error if initialization failed.
   mutating func initialize(configuration: Source.Configuration?) async throws
-
-  /// Releases resources held by the fetcher once fetching is done.
-  func finish()
-}
-
-extension SecretProviderProtocol {
-  /// Lets the fetcher release resources acquired in ``initialize(configuration:)``.
-  public func finish() { fetcher.finish() }
 }
 
 extension SecretProviderProtocol {

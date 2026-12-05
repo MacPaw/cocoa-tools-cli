@@ -129,9 +129,11 @@ public struct TestsOTELReporter {
       return payload
     }
 
-    // One session serves the metrics and every logs batch. It is intentionally leaked: on Linux,
-    // swift-corelibs-foundation aborts ("`_MultiHandle` deallocated with non-zero retain count") when a session
-    // that opened a connection is deallocated, and invalidating it does not prevent that.
+    // One session serves the metrics and every logs batch. It is kept alive on purpose: on Linux,
+    // swift-corelibs-foundation has aborted ("`_MultiHandle` deallocated with non-zero retain count") after a session
+    // was invalidated and released, and releasing a session that opened connections is the suspected cause. That is
+    // unconfirmed, and this path has not been tried without the leak. The reporter is destroyed when the command's
+    // `run()` returns, so storing the session in it would not keep it alive either.
     let urlSession = URLSession(configuration: urlSessionConfiguration)
     _ = Unmanaged.passRetained(urlSession)
 

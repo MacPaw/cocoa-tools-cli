@@ -9,8 +9,6 @@ import Testing
 final class MockHashiCorpVaultReaderProtocol: HashiCorpVaultReaderProtocol {
   func initialize(configuration: HashiCorpVaultReader.Configuration?) async throws {}
 
-  func finish() {}
-
   func fetchItem(
     _ item: HashiCorpVaultReader.Element.Item,
     keys: Set<String>,
