@@ -18,16 +18,16 @@ public struct TestsOTELReporter {
 
   /// The CI the run executed on, used to derive resource attributes.
   private let ci: any CIInterface
-  /// Configuration of the URL session that each export creates.
-  private let urlSessionConfiguration: URLSessionConfiguration
+  /// The URL session that serves the metrics and every logs batch. It is never invalidated.
+  private let urlSession: URLSession
 
   /// Initializes a reporter.
   ///
   /// - Parameters:
   ///   - configuration: Configuration for this push.
   ///   - ci: The CI the run executed on. Defaults to the detected current CI.
-  ///   - urlSessionConfiguration: Configuration of the URL session an export creates for its requests. The session
-  ///     lives for the rest of the process.
+  ///   - urlSessionConfiguration: Configuration of the URL session created for the export requests. The session is
+  ///     never invalidated.
   public init(
     configuration: Configuration,
     ci: any CIInterface = CI.current,
@@ -35,7 +35,7 @@ public struct TestsOTELReporter {
   ) {
     self.configuration = configuration
     self.ci = ci
-    self.urlSessionConfiguration = urlSessionConfiguration
+    self.urlSession = URLSession(configuration: urlSessionConfiguration)
   }
 
   /// Builds the OTLP payload for a test run without sending it.
@@ -128,14 +128,6 @@ public struct TestsOTELReporter {
       log.debug("Dry run: skipping OTLP export of \(payload.count) bytes")
       return payload
     }
-
-    // One session serves the metrics and every logs batch. It is kept alive on purpose: on Linux,
-    // swift-corelibs-foundation has aborted ("`_MultiHandle` deallocated with non-zero retain count") after a session
-    // was invalidated and released, and releasing a session that opened connections is the suspected cause. That is
-    // unconfirmed, and this path has not been tried without the leak. The reporter is destroyed when the command's
-    // `run()` returns, so storing the session in it would not keep it alive either.
-    let urlSession = URLSession(configuration: urlSessionConfiguration)
-    _ = Unmanaged.passRetained(urlSession)
 
     try await send(
       payload,
