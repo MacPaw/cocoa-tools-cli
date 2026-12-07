@@ -33,7 +33,7 @@ public struct TestsOTELReporter {
   public init(
     configuration: Configuration,
     ci: any CIInterface = CI.current,
-    urlSessionConfiguration: URLSessionConfiguration = .ephemeral,
+    urlSessionConfiguration: URLSessionConfiguration = .otlpExport,
   ) {
     self.configuration = configuration
     self.ci = ci
