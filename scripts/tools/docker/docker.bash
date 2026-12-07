@@ -19,7 +19,6 @@ docker_run() {
   echo "Using container image: ${CONTAINER_IMAGE_NAME}:${CONTAINER_IMAGE_TAG}"
 
   download_jq_binary
-  mkdir -p "${REPOSITORY_ROOT_DIR}/.build/linux"
 
   if [ ! -d "${REPOSITORY_ROOT_DIR}/.build/prebuilts" ]; then
     mkdir -p "${REPOSITORY_ROOT_DIR}/.build/prebuilts"
@@ -53,7 +52,7 @@ docker_run() {
     --env "SWIFT_VERSION=${SWIFT_VERSION}" \
     --env "SWIFT_PACKAGE_NAME=${SWIFT_PACKAGE_NAME}" \
     --env "SWIFT_PACKAGE_BINARY_NAME=${SWIFT_PACKAGE_BINARY_NAME}" \
-    --entrypoint /bin/sh \
+    --entrypoint /bin/bash \
     "${CONTAINER_IMAGE_NAME}:${CONTAINER_IMAGE_TAG}" \
     "${SCRIPT_TO_RUN}"
 

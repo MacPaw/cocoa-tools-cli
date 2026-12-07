@@ -122,7 +122,14 @@ prepare_package_copy() {
     fi
   done
 
-  ln -s /package/.build /package-copy/.build
+  # The copy gets its own writable `.build` (plugin outputs, pinned Swift SDKs, build products), because `/package` is
+  # mounted read-only. Only the inputs resolved on the host are linked into it.
+  mkdir -p /package-copy/.build
+  for ENTRY in checkouts repositories workspace-state.json prebuilts; do
+    if [ -e "/package/.build/${ENTRY}" ]; then
+      ln -s "/package/.build/${ENTRY}" "/package-copy/.build/${ENTRY}"
+    fi
+  done
 
   echo "Copying necessary scripts..."
   mkdir -p /package-copy/scripts/tools
