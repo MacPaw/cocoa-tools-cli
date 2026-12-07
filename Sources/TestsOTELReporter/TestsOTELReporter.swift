@@ -18,7 +18,9 @@ public struct TestsOTELReporter {
 
   /// The CI the run executed on, used to derive resource attributes.
   private let ci: any CIInterface
-  /// The URL session that serves the metrics and every logs batch. It is never invalidated.
+  /// The URL session that serves the metrics and every logs batch.
+  ///
+  /// It is never invalidated.
   private let urlSession: URLSession
 
   /// Initializes a reporter.
