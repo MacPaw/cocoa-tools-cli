@@ -53,7 +53,7 @@ docker_run() {
     --env "SWIFT_VERSION=${SWIFT_VERSION}" \
     --env "SWIFT_PACKAGE_NAME=${SWIFT_PACKAGE_NAME}" \
     --env "SWIFT_PACKAGE_BINARY_NAME=${SWIFT_PACKAGE_BINARY_NAME}" \
-    --entrypoint /bin/sh \
+    --entrypoint /bin/bash \
     "${CONTAINER_IMAGE_NAME}:${CONTAINER_IMAGE_TAG}" \
     "${SCRIPT_TO_RUN}"
 
