@@ -18,16 +18,18 @@ public struct TestsOTELReporter {
 
   /// The CI the run executed on, used to derive resource attributes.
   private let ci: any CIInterface
-  /// Configuration of the URL session that each export creates.
-  private let urlSessionConfiguration: URLSessionConfiguration
+  /// The URL session that serves the metrics and every logs batch.
+  ///
+  /// It is never invalidated.
+  private let urlSession: URLSession
 
   /// Initializes a reporter.
   ///
   /// - Parameters:
   ///   - configuration: Configuration for this push.
   ///   - ci: The CI the run executed on. Defaults to the detected current CI.
-  ///   - urlSessionConfiguration: Configuration of the URL session an export creates for its requests. The session
-  ///     lives for one export and is invalidated when it ends.
+  ///   - urlSessionConfiguration: Configuration of the URL session created for the export requests. The session is
+  ///     never invalidated.
   public init(
     configuration: Configuration,
     ci: any CIInterface = CI.current,
@@ -35,7 +37,7 @@ public struct TestsOTELReporter {
   ) {
     self.configuration = configuration
     self.ci = ci
-    self.urlSessionConfiguration = urlSessionConfiguration
+    self.urlSession = URLSession(configuration: urlSessionConfiguration)
   }
 
   /// Builds the OTLP payload for a test run without sending it.
@@ -128,10 +130,6 @@ public struct TestsOTELReporter {
       log.debug("Dry run: skipping OTLP export of \(payload.count) bytes")
       return payload
     }
-
-    // One session serves the metrics and every logs batch; invalidate it however the export ends.
-    let urlSession = URLSession(configuration: urlSessionConfiguration)
-    defer { urlSession.finishTasksAndInvalidate() }
 
     try await send(
       payload,

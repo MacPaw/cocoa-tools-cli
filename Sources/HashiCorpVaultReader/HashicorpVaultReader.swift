@@ -13,13 +13,6 @@ public protocol HashiCorpVaultReaderProtocol: Sendable {
   /// - Throws: An error if initialization failed.
   mutating func initialize(configuration: HashiCorpVaultReader.Configuration?) async throws
 
-  /// Releases resources held by this reader once fetching is done.
-  ///
-  /// Call it after the last ``fetchItem(_:keys:configuration:)``. A reader that owns its URL session invalidates it
-  /// (letting in-flight tasks finish); ``initialize(configuration:)`` prepares a fresh session, so the reader can be
-  /// reused afterwards.
-  func finish()
-
   /// Fetch secrets from HashiCorp Vault.
   ///
   /// - Parameters:
@@ -40,25 +33,24 @@ public struct HashiCorpVaultReader {
   /// A vault token to authorize with.
   private(set) var vaultToken: String?
 
-  /// A configuration every URL session of this reader is created with.
-  private let urlSessionConfiguration: URLSessionConfiguration
-
   /// An URL session used for API requests.
   ///
-  /// The reader owns it and invalidates it in ``finish()``.
-  private(set) var urlSession: URLSession
+  /// It is never invalidated or replaced: see ``init(vaultToken:urlSessionConfiguration:)``.
+  let urlSession: URLSession
 
   /// Initialize a new HashiCorp Vault reader.
   ///
   /// - Parameters:
   ///   - vaultToken: A vault token to authorize with.
   ///   - urlSessionConfiguration: A configuration to create the URL session with, which is used to fetch secrets from
-  ///     Vault. The reader owns that session: it creates a fresh one in ``initialize(configuration:)`` and
-  ///     invalidates it in ``finish()``.
+  ///     Vault.
+  ///
+  /// - Important: The session is never invalidated or replaced. On Linux, invalidating a session and then releasing
+  ///   it made swift-corelibs-foundation abort ("`_MultiHandle` deallocated with non-zero retain count").
   public init(vaultToken: String? = .none, urlSessionConfiguration: URLSessionConfiguration = .vault) {
     self.vaultToken = vaultToken
-    self.urlSessionConfiguration = urlSessionConfiguration
-    self.urlSession = URLSession(configuration: urlSessionConfiguration)
+    let urlSession = URLSession(configuration: urlSessionConfiguration)
+    self.urlSession = urlSession
   }
 }
 
@@ -72,15 +64,8 @@ extension HashiCorpVaultReader: HashiCorpVaultReaderProtocol {
   /// - Throws: An error if initialization failed.
   mutating public func initialize(configuration: Configuration?) async throws {
     guard let configuration else { throw Error.noConfigsForItem }
-    // Start every run with a fresh session: the previous one was invalidated by `finish()`, or was never used.
-    // Invalidating it again is harmless, and it keeps a session from being released without invalidation.
-    urlSession.finishTasksAndInvalidate()
-    urlSession = URLSession(configuration: urlSessionConfiguration)
     self.vaultToken = try await authenticate(configuration: configuration)
   }
-
-  /// Invalidates the URL session, letting in-flight tasks finish.
-  public func finish() { urlSession.finishTasksAndInvalidate() }
 
   /// Fetches a single source item.
   /// - Parameters:

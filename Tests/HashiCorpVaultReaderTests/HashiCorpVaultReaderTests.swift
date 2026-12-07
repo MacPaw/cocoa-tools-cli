@@ -132,22 +132,21 @@ struct HashiCorpVaultReaderTests {
     }
   }
 
-  // MARK: - Finish Tests
+  // MARK: - Session Tests
 
-  @Test("initialize after finish replaces the session")
-  func test_initialize_afterFinish_replacesSession() async throws {
-    // GIVEN: A reader that was already finished once
+  @Test("initialize keeps the same session")
+  func test_initialize_keepsSession() async throws {
+    // GIVEN: A reader with a session
     var configuration = try createMockConfiguration()
     configuration.authenticationMethod = .token
     var sut = HashiCorpVaultReader()
-    let sessionBeforeFinish = sut.urlSession
-    sut.finish()
+    let sessionBeforeInitialize = sut.urlSession
 
-    // WHEN: Initializing it again
+    // WHEN: Initializing it
     try await sut.initialize(configuration: configuration)
 
-    // THEN: It uses a fresh session instead of the invalidated one
-    #expect(sut.urlSession !== sessionBeforeFinish)
+    // THEN: It still uses the same session
+    #expect(sut.urlSession === sessionBeforeInitialize)
   }
 
   @Test("init creates the session from the given configuration")
@@ -158,7 +157,6 @@ struct HashiCorpVaultReaderTests {
 
     // WHEN: Creating a reader with it
     let sut = HashiCorpVaultReader(urlSessionConfiguration: urlSessionConfiguration)
-    defer { sut.finish() }
 
     // THEN: The reader's session uses that configuration
     #expect(sut.urlSession.configuration.httpMaximumConnectionsPerHost == 3)
@@ -172,12 +170,11 @@ struct HashiCorpVaultReaderTests {
     let urlSessionConfiguration = URLSessionConfiguration.ephemeral
     urlSessionConfiguration.httpMaximumConnectionsPerHost = 3
     var sut = HashiCorpVaultReader(urlSessionConfiguration: urlSessionConfiguration)
-    defer { sut.finish() }
 
     // WHEN: Initializing it
     try await sut.initialize(configuration: configuration)
 
-    // THEN: The fresh session still uses that configuration
+    // THEN: The session still uses that configuration
     #expect(sut.urlSession.configuration.httpMaximumConnectionsPerHost == 3)
   }
 

@@ -36,11 +36,6 @@ public protocol SecretFetcherProtocol: Sendable {
   /// - Throws: An error if initialization failed.
   mutating func initialize(configuration: Source.Configuration?) async throws
 
-  /// Releases resources acquired in ``initialize(configuration:)`` once fetching is done.
-  ///
-  /// Called after the last fetch, also when fetching failed. The default implementation does nothing.
-  func finish()
-
   /// Fetches a single source item.
   /// - Parameters:
   ///   - item: A unique source item.
@@ -85,11 +80,6 @@ extension SecretFetcherAsyncProtocol {
   public func fetchItem(_ item: Source.Item, keys: Set<String>, configuration: Source.Configuration) throws -> [String:
     String]
   { throw SecretsInterface.Error.syncFetchNotSupported }
-}
-
-extension SecretFetcherProtocol {
-  /// Does nothing; fetchers that hold resources override it.
-  public func finish() {}
 }
 
 extension SecretFetcherProtocol {
