@@ -75,6 +75,7 @@ mpct secrets export --config secrets.yaml --source op --destination mise
 **Key Features:**
 - 1Password CLI integration
 - HashiCorp Vault integration
+- On Linux, Vault requests send `Connection: close`, so no TLS connection is left open when the process exits (a kept-alive one aborted the static `musl` build with `_MultiHandle deallocated with non-zero retain count`)
 - Multiple export formats (dotenv, mise, stdout)
 - YAML-based configuration
 - Environment variable substitution in configs
@@ -94,6 +95,7 @@ a missing endpoint is a validation error rather than silent data loss.
 **Key Features:**
 - Emits `cicd.test.case.count` (by result status), `cicd.test.case.duration`, `cicd.test.suite.duration`
   (summed case durations per suite) and `cicd.test.run.duration`
+- On Linux, exports send `Connection: close` for the same reason as `secrets export`
 - Per-suite breakdown via `test.suite.name`, disabled with `--no-per-suite` (which also drops `cicd.test.suite.duration`)
 - `test.suite.run.status` (`success` / `failure` / `skipped`) on the suite and run duration metrics
 - Individual test cases are sent as OTLP **logs**, one record per case (name, suite, status, duration in
