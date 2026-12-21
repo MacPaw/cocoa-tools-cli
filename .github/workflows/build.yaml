@@ -12,15 +12,9 @@ on:
       - checks_requested
     branches:
       - main
-  # On main, Build is driven by Test rather than by the push itself, so release archives can
-  # only ever come from a commit that passed the whole Test workflow. Pull request Test runs
-  # carry the feature branch as their head branch and so do not match this filter, which
-  # keeps pull requests on the trigger above.
-  workflow_run:
-    workflows:
-      - Test
-    types:
-      - completed
+  # On main, Build calls Test first, so release archives only ever come from a commit that
+  # passed the whole Test workflow.
+  push:
     branches:
       - main
 
@@ -37,51 +31,23 @@ env:
   MISE_ENV: ci
 
 jobs:
-  # Fails the run when the Test workflow that triggered it was not a green push, instead of
-  # skipping the jobs below: a run whose jobs all skip is reported as successful, which would
-  # advertise a green Build to the Release workflow.
-  require-test:
-    name: Require Test
-    if: ${{ github.event_name == 'workflow_run' }}
-    runs-on: github-hosted-static-ip
-    timeout-minutes: 5
+  # Pull requests and the merge queue run Test as its own workflow.
+  test:
+    name: Test
+    if: ${{ github.event_name == 'push' }}
     permissions:
       contents: read
-      statuses: write
-
-    steps:
-      - name: Start Wiz sensor
-        if: github.event.pull_request.head.repo.fork != true && github.actor != 'dependabot[bot]' && github.event.workflow_run.head_repository.fork != true
-        continue-on-error: true
-        uses: wiz-sec-public/wiz-sensor-github-action@2fd38e4d101f185b1deb0c313c0adb0a7efdfe62 # v0.9.6
-        with:
-          token: ${{ secrets.WIZ_SENSOR_TOKEN }}
-
-      - name: Set in-progress commit status
-        uses: $/.github/actions/report-commit-status/
-        with:
-          state: pending
-          sha: ${{ github.event.workflow_run.head_sha }}
-          description: In progress
-
-      - name: Require a green Test run
-        uses: $/.github/actions/release/require-workflow-run/
-        with:
-          upstream-workflow: Test
-          upstream-conclusion: ${{ github.event.workflow_run.conclusion }}
-          upstream-event: ${{ github.event.workflow_run.event }}
-          upstream-required-event: push
+    uses: $/.github/workflows/test.yaml
+    secrets:
+      WIZ_SENSOR_TOKEN: ${{ secrets.WIZ_SENSOR_TOKEN }}
 
   load-env:
     needs:
-      - require-test
-    # require-test only runs for Test completions, and a skipped job would otherwise skip the
-    # whole chain on pull requests.
-    if: ${{ !cancelled() && (needs.require-test.result == 'success' || needs.require-test.result == 'skipped') }}
+      - test
+    # test only runs on push, and a skipped job would otherwise skip the whole chain on pull
+    # requests.
+    if: ${{ !cancelled() && (needs.test.result == 'success' || needs.test.result == 'skipped') }}
     uses: $/.github/workflows/load-env.yaml
-    with:
-      # Empty for every other event, which keeps the triggering ref.
-      checkout-ref: ${{ github.event.workflow_run.head_sha }}
 
   # Decides whether this commit should be released, before anything is built, so the
   # matrix knows whether to keep its archives. Publishing itself is gated on a green
@@ -90,8 +56,8 @@ jobs:
     name: Assess release
     needs:
       - load-env
-    # Only the main path reaches Build through Test, and that is the only path that releases.
-    if: ${{ github.event_name == 'workflow_run' }}
+    # Only a push to main releases.
+    if: ${{ github.event_name == 'push' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -106,7 +72,7 @@ jobs:
 
     steps:
       - name: Start Wiz sensor
-        if: github.event.pull_request.head.repo.fork != true && github.actor != 'dependabot[bot]' && github.event.workflow_run.head_repository.fork != true
+        if: github.event.pull_request.head.repo.fork != true && github.actor != 'dependabot[bot]'
         continue-on-error: true
         uses: wiz-sec-public/wiz-sensor-github-action@2fd38e4d101f185b1deb0c313c0adb0a7efdfe62 # v0.9.6
         with:
@@ -115,9 +81,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          # A workflow_run run starts from the default branch, so the commit Test validated
-          # is pinned explicitly here and in every job below.
-          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
           # The assessment compares version file against the latest tag, so it needs the
           # full history, which also brings in every tag.
           fetch-depth: 0
@@ -216,8 +180,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
           fetch-depth: 1
+          persist-credentials: false
 
       - name: Prepare Swift
         uses: $/.github/actions/prepare-swift/
@@ -263,10 +227,10 @@ jobs:
     name: Build check
     needs:
       - build
-    # Only the workflow_run path (main) writes a commit status, with a token that needs the org
-    # IP allow list. The runner group allows this workflow on refs/heads/main only, so pull
+    # Only the push path (main) writes a commit status, with a token that needs the org IP
+    # allow list. The runner group allows this workflow on refs/heads/main only, so pull
     # request and merge queue runs would wait for a runner forever.
-    runs-on: ${{ github.event_name == 'workflow_run' && 'github-hosted-static-ip' || 'ubuntu-latest' }}
+    runs-on: ${{ github.event_name == 'push' && 'github-hosted-static-ip' || 'ubuntu-latest' }}
     timeout-minutes: 5
     permissions:
       contents: read
@@ -277,7 +241,7 @@ jobs:
     if: ${{ !cancelled() }}
     steps:
       - name: Start Wiz sensor
-        if: github.event.pull_request.head.repo.fork != true && github.actor != 'dependabot[bot]' && github.event.workflow_run.head_repository.fork != true
+        if: github.event.pull_request.head.repo.fork != true && github.actor != 'dependabot[bot]'
         continue-on-error: true
         uses: wiz-sec-public/wiz-sensor-github-action@2fd38e4d101f185b1deb0c313c0adb0a7efdfe62 # v0.9.6
         with:
@@ -291,10 +255,10 @@ jobs:
           needs: ${{ toJSON(needs) }}
 
       - name: Report commit status
-        if: ${{ always() && github.event_name == 'workflow_run' }}
+        if: ${{ always() && github.event_name == 'push' }}
         uses: $/.github/actions/report-commit-status/
         with:
-          sha: ${{ github.event.workflow_run.head_sha }}
+          sha: ${{ github.sha }}
           description: ${{ job.status == 'success' && 'Build succeeded' || 'Build failed' }}
 
   # The Release workflow keys off this artifact: it is uploaded only when a releasable
@@ -314,7 +278,7 @@ jobs:
 
     steps:
       - name: Start Wiz sensor
-        if: github.event.pull_request.head.repo.fork != true && github.actor != 'dependabot[bot]' && github.event.workflow_run.head_repository.fork != true
+        if: github.event.pull_request.head.repo.fork != true && github.actor != 'dependabot[bot]'
         continue-on-error: true
         uses: wiz-sec-public/wiz-sensor-github-action@2fd38e4d101f185b1deb0c313c0adb0a7efdfe62 # v0.9.6
         with:
@@ -328,10 +292,8 @@ jobs:
           is-prerelease: ${{ needs.load-env.outputs.package-version-is-prerelease || 'false' }}
           binary-name: ${{ needs.load-env.outputs.swift-package-binary-name }}
           expected-zip-count: ${{ env.expected_release_zip_count }}
-          # Deliberately not falling back to github.sha: on a workflow_run that is the default
-          # branch head rather than the commit that was built, and the gate is what pins the
-          # tag. An empty value fails the script instead of tagging the wrong commit.
-          head-sha: ${{ github.event.workflow_run.head_sha }}
+          # The gate is what pins the tag, so it records the commit that was built.
+          head-sha: ${{ github.sha }}
           # For packages w/o build artifacts the gate is still uploaded, so the Release workflow
           # needs to know that there are no artifacts to download.
           swift-has-build-artifacts: ${{ needs.load-env.outputs.swift-has-build-artifacts }}

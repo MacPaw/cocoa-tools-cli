@@ -38,16 +38,16 @@ jobs:
   # The Build workflow uploads a release gate artifact only for commits that should be
   # released, so its absence is the normal outcome and quietly stops here.
   #
-  # On main Build is itself triggered by a green Test run, so its event is workflow_run. The
-  # branches filter above matches the head branch name only, so a pull request from a fork
-  # branch named main also triggers this workflow, and that run's Build is the fork's own
-  # copy, free to upload any gate. Only workflow_run Builds of this repository are accepted.
+  # On main Build runs on push. The branches filter above matches the head branch name only,
+  # so a pull request from a fork branch named main also triggers this workflow, and that
+  # run's Build is the fork's own copy, free to upload any gate. Only push Builds of this
+  # repository are accepted.
   gate:
     name: Gate
     if: >-
       ${{
         github.event.workflow_run.conclusion == 'success' &&
-        github.event.workflow_run.event == 'workflow_run' &&
+        github.event.workflow_run.event == 'push' &&
         github.event.workflow_run.head_repository.full_name == github.repository
       }}
     runs-on: github-hosted-static-ip

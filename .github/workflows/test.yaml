@@ -12,12 +12,17 @@ on:
       - checks_requested
     branches:
       - main
-  push:
-    branches:
-      - main
+  # On main, Build calls this workflow before it builds, so release archives only come from a
+  # commit that passed all of Test.
+  workflow_call:
+    secrets:
+      WIZ_SENSOR_TOKEN:
+        required: false
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # Not github.workflow: in a called workflow that is the caller's name, and sharing Build's
+  # group would make this run cancel or wait on the Build run that called it.
+  group: Test-${{ github.ref }}
   cancel-in-progress: true
 
 env:

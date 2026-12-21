@@ -30,11 +30,6 @@ on:
         type: string
         required: false
         default: ""
-      checkout-ref:
-        description: "Commit to read the environment from. Empty checks out the ref that triggered the run."
-        type: string
-        required: false
-        default: ""
       swift-has-build-artifacts:
         description: "Swift package has build artifacts"
         type: string
@@ -96,10 +91,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          # Callers triggered by workflow_run pass the commit that was built, because the
-          # ref that starts such a run is the default branch. An empty value keeps the
-          # action's default of checking out the triggering ref.
-          ref: ${{ inputs.checkout-ref }}
           fetch-depth: 1
           sparse-checkout: |
             .config/mise

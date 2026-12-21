@@ -99,10 +99,9 @@ HEAD_SHA="$(gate_value head-sha)"
 IS_PRERELEASE="$(gate_value package-version-is-prerelease)"
 SWIFT_HAS_BUILD_ARTIFACTS="$(gate_value swift-has-build-artifacts)"
 
-# The commit is taken from the gate rather than from the triggering run: Build is itself
-# started by a workflow_run, whose run-level head sha is the default branch head rather than
-# the commit that was built. The gate comes from the same run as the archives, so it is what
-# ties the release to the commit those archives were built from.
+# The commit is taken from the gate rather than from the triggering run: the gate comes from
+# the same run as the archives, so it is what ties the release to the commit those archives
+# were built from.
 for REQUIRED in VERSION HEAD_SHA SWIFT_HAS_BUILD_ARTIFACTS; do
   if [[ -z ${!REQUIRED} ]]; then
     die "The release gate is missing a value for ${REQUIRED}"
