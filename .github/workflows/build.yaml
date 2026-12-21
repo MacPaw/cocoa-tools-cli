@@ -71,13 +71,25 @@ jobs:
           upstream-conclusion: ${{ github.event.workflow_run.conclusion }}
           upstream-event: ${{ github.event.workflow_run.event }}
           upstream-required-event: push
+          upstream-head-repository: ${{ github.event.workflow_run.head_repository.full_name }}
+          upstream-required-head-repository: ${{ github.repository }}
 
   load-env:
     needs:
       - require-test
     # require-test only runs for Test completions, and a skipped job would otherwise skip the
     # whole chain on pull requests.
-    if: ${{ !cancelled() && (needs.require-test.result == 'success' || needs.require-test.result == 'skipped') }}
+    #
+    # The workflow_run clause repeats the require-test check, so a job that checks out
+    # workflow_run.head_sha never runs for a commit that did not come from a push to this
+    # repository, even if require-test is skipped or changed. The same clause is on
+    # assess-release and build. Keep the three in step.
+    if: >-
+      ${{
+        !cancelled() &&
+        (needs.require-test.result == 'success' || needs.require-test.result == 'skipped') &&
+        (github.event_name != 'workflow_run' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository))
+      }}
     uses: $/.github/workflows/load-env.yaml
     with:
       # Empty for every other event, which keeps the triggering ref.
@@ -91,7 +103,12 @@ jobs:
     needs:
       - load-env
     # Only the main path reaches Build through Test, and that is the only path that releases.
-    if: ${{ github.event_name == 'workflow_run' }}
+    # The event and repository clause is the same as on load-env.
+    if: >-
+      ${{
+        github.event_name == 'workflow_run' &&
+        (github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository)
+      }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -136,7 +153,14 @@ jobs:
       - assess-release
     # assess-release only runs for the main path, and a skipped job would otherwise skip the
     # whole chain that depends on it.
-    if: ${{ !cancelled() && needs.load-env.result == 'success' && (needs.assess-release.result == 'success' || needs.assess-release.result == 'skipped') }}
+    # The event and repository clause is the same as on load-env.
+    if: >-
+      ${{
+        !cancelled() &&
+        needs.load-env.result == 'success' &&
+        (needs.assess-release.result == 'success' || needs.assess-release.result == 'skipped') &&
+        (github.event_name != 'workflow_run' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository))
+      }}
     permissions:
       contents: read
     env:

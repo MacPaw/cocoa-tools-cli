@@ -1,5 +1,5 @@
 name: "Require workflow run"
-description: "Fail unless the workflow run that triggered this one succeeded for the expected event"
+description: "Fail unless the workflow run that triggered this one succeeded for the expected event and repository"
 inputs:
   upstream-workflow:
     description: "Name of the upstream workflow, used in the failure message"
@@ -13,6 +13,12 @@ inputs:
   upstream-required-event:
     description: "Event the upstream run must have been triggered by"
     required: true
+  upstream-head-repository:
+    description: "Repository of the upstream run's head commit, e.g. github.event.workflow_run.head_repository.full_name"
+    required: true
+  upstream-required-head-repository:
+    description: "Repository the upstream run's head commit must come from, e.g. github.repository"
+    required: true
 runs:
   using: "composite"
   steps:
@@ -24,3 +30,5 @@ runs:
         UPSTREAM_CONCLUSION: ${{ inputs.upstream-conclusion }}
         UPSTREAM_EVENT: ${{ inputs.upstream-event }}
         UPSTREAM_REQUIRED_EVENT: ${{ inputs.upstream-required-event }}
+        UPSTREAM_HEAD_REPOSITORY: ${{ inputs.upstream-head-repository }}
+        UPSTREAM_REQUIRED_HEAD_REPOSITORY: ${{ inputs.upstream-required-head-repository }}
