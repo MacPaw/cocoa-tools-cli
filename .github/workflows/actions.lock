@@ -8,20 +8,20 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
         - 'jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c'
-        - 'wiz-sec-public/wiz-sensor-github-action@v0.9.6'
+        - 'wiz-sec-public/wiz-sensor-github-action@v096'
     '.github/workflows/load-env.yaml':
         - 'actions/checkout@v7.0.1'
     '.github/workflows/release.yaml':
         - 'actions/attest-build-provenance@v4.2.2'
         - 'actions/checkout@v7.0.1'
         - 'actions/download-artifact@v8.0.2'
-        - 'wiz-sec-public/wiz-sensor-github-action@v0.9.6'
+        - 'wiz-sec-public/wiz-sensor-github-action@v096'
     '.github/workflows/test.yaml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         - 'actions/checkout@v7.0.1'
         - 'actions/upload-artifact@v7.0.2'
         - 'jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c'
-        - 'wiz-sec-public/wiz-sensor-github-action@v0.9.6'
+        - 'wiz-sec-public/wiz-sensor-github-action@v096'
 dependencies:
     'actions/attest-build-provenance@v4.2.2':
         ref: 'v4.2.2'
@@ -65,8 +65,8 @@ dependencies:
         commit: 'sha1-c2a87611a18de5b3828c5652fe268e992400cb5c'
         owner_id: 216188
         repo_id: 738284564
-    'wiz-sec-public/wiz-sensor-github-action@v0.9.6':
-        ref: 'v0.9.6'
-        commit: 'sha1-2fd38e4d101f185b1deb0c313c0adb0a7efdfe62'
+    'wiz-sec-public/wiz-sensor-github-action@v096':
+        ref: 'v096'
+        commit: 'sha1-7ce853f57642c3a9fbe84d2bae66566af9abc2e4'
         owner_id: 98313488
         repo_id: 1224632014
